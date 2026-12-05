@@ -9,6 +9,9 @@ const SignupSchema = z.object({
   school_code: z.string().trim().max(24).nullable(),
   student_code: z.string().trim().max(40).nullable(),
   school_name: z.string().trim().max(160).nullable(),
+  // Checked in the handler so older clients get a readable message, not a schema error.
+  terms_accepted: z.boolean().optional().default(false),
+  school_consent: z.boolean().optional().default(false),
 });
 
 function publicSignupError(error: unknown): Error {

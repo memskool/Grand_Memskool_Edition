@@ -27,6 +27,7 @@ import { uploadAvatar } from "@/lib/storage";
 import { useTheme } from "@/components/app/ThemeToggle";
 import { useAccess } from "@/lib/access";
 import { TeacherSchoolJoin } from "@/components/app/TeacherSchoolJoin";
+import { PrivacyDataPanel } from "@/components/app/PrivacyDataPanel";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -229,6 +230,8 @@ function SettingsPage() {
           </ul>
         )}
       </Panel>
+
+      <PrivacyDataPanel email={user?.email ?? null} />
     </>
   );
 }

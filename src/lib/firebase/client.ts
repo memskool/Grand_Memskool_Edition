@@ -74,14 +74,29 @@ export async function getFirebaseStorage(): Promise<FirebaseStorage> {
   return storage;
 }
 
-/** Analytics loads after the page is interactive and never blocks rendering. */
+/**
+ * Analytics loads after the page is interactive, never blocks rendering, and only
+ * after the visitor accepts analytics cookies (see src/lib/consent.ts).
+ */
 export async function getFirebaseAnalytics(): Promise<Analytics | null> {
   if (typeof window === "undefined") return null;
+  const { readConsent } = await import("@/lib/consent");
+  if (readConsent() !== "granted") return null;
   if (analytics) return analytics;
   const { getAnalytics, isSupported } = await import("firebase/analytics");
   if (!(await isSupported())) return null;
   analytics = getAnalytics(getFirebaseApp());
   return analytics;
+}
+
+/** Turns collection off at once if the visitor withdraws consent mid-visit. */
+export async function setAnalyticsAllowed(allowed: boolean): Promise<void> {
+  if (!analytics) {
+    if (allowed) await getFirebaseAnalytics();
+    return;
+  }
+  const { setAnalyticsCollectionEnabled } = await import("firebase/analytics");
+  setAnalyticsCollectionEnabled(analytics, allowed);
 }
 
 function maybeStartAppCheck(instance: FirebaseApp) {

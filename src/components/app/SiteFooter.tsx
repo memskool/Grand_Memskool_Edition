@@ -1,3 +1,4 @@
+import { openConsentSettings } from "@/lib/consent";
 import { Mail, Globe, Phone } from "lucide-react";
 import { BrandMark } from "@/components/app/BrandMark";
 
@@ -82,6 +83,13 @@ export function SiteFooter({ className = "" }: { className?: string }) {
           <a href="/terms" className="inline-flex min-h-11 items-center px-1 hover:text-foreground">
             Terms
           </a>
+          <button
+            type="button"
+            onClick={() => openConsentSettings()}
+            className="inline-flex min-h-11 items-center px-1 hover:text-foreground"
+          >
+            Cookie settings
+          </button>
           <a href="/auth" className="inline-flex min-h-11 items-center px-1 hover:text-foreground">
             Sign in
           </a>

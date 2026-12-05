@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { completeSignup } from "@/features/auth/services/complete-signup.functions";
+import { LegalConsent, consentError } from "@/components/app/LegalConsent";
 import {
   getCurrentAuthUser,
   refreshAuthClaims,
@@ -64,6 +65,8 @@ function OnboardingPage() {
   const [role, setRole] = useState<AccountType>("student");
   const [schoolCode, setSchoolCode] = useState("");
   const [schoolName, setSchoolName] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [schoolConsent, setSchoolConsent] = useState(false);
   const [foundSchool, setFoundSchool] = useState<SchoolSummary | null>(null);
   const [checkingSchool, setCheckingSchool] = useState(false);
 
@@ -111,6 +114,8 @@ function OnboardingPage() {
         setFullName(intent.fullName.trim() || user.displayName || "");
         setSchoolCode(intent.schoolCode);
         setSchoolName(intent.schoolName);
+        setTermsAccepted(intent.termsAccepted);
+        setSchoolConsent(intent.schoolConsent);
       } else if (effectiveRole === "institution") {
         setRole("institution");
         setFullName(profile?.full_name || user.displayName || "");
@@ -164,6 +169,11 @@ function OnboardingPage() {
         return;
       }
     }
+    const consentProblem = consentError(role, termsAccepted, schoolConsent);
+    if (consentProblem) {
+      toast.error(consentProblem);
+      return;
+    }
     setLoading(true);
     try {
       await refreshAuthClaims();
@@ -175,6 +185,8 @@ function OnboardingPage() {
             school_code: role === "institution" && wantedCode ? wantedCode : null,
             student_code: null,
             school_name: role === "institution" ? schoolName.trim() : null,
+            terms_accepted: termsAccepted,
+            school_consent: role === "institution" && schoolConsent,
           },
         }),
         {
@@ -316,6 +328,14 @@ function OnboardingPage() {
                 Gold.
               </p>
             ) : null}
+            <LegalConsent
+              role={role}
+              termsAccepted={termsAccepted}
+              onTermsChange={setTermsAccepted}
+              schoolConsent={schoolConsent}
+              onSchoolConsentChange={setSchoolConsent}
+              idPrefix="ob-consent"
+            />
             <Button type="submit" className="w-full rounded-full" disabled={loading}>
               {loading ? "Saving…" : "Continue"}
             </Button>

@@ -42,10 +42,10 @@ const sections: LegalSection[] = [
           “Service”).
         </p>
         <p>
-          By creating an account, clicking to accept, or using the Service, you agree to these Terms
-          and to our <Ext href="/privacy">Privacy Policy</Ext>. Under Uganda’s Electronic
-          Transactions Act, 2011, this electronic agreement is as valid as a signed paper one. If
-          you do not agree, do not use the Service.
+          By ticking the box to accept them when you create an account, or by using the Service, you
+          agree to these Terms and to our <Ext href="/privacy">Privacy Policy</Ext>. Under Uganda’s
+          Electronic Transactions Act, 2011, this electronic agreement is as valid as a signed paper
+          one. If you do not agree, do not use the Service.
         </p>
         <p>
           If you use Memskool on behalf of a school or organisation, you confirm that you are
@@ -431,8 +431,9 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          You can stop using Memskool at any time and ask us to delete your account by emailing{" "}
-          {mail}. School records belong to your school and may be kept by it.
+          You can stop using Memskool at any time and delete your account yourself in{" "}
+          <strong>Settings → Privacy &amp; data</strong>, or by emailing {mail}. School records
+          belong to your school and may be kept by it.
         </p>
         <p>
           We may suspend or close an account, or remove content, if you seriously or repeatedly

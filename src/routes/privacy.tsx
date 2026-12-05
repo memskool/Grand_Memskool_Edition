@@ -592,8 +592,8 @@ const sections: LegalSection[] = [
             ],
             [
               "Google Analytics for Firebase",
-              "Counts visits and a few product events so we can improve Memskool",
-              "Analytics",
+              "Counts visits and a few product events so we can improve Memskool. Only runs if you choose “Accept analytics”",
+              "Analytics (optional)",
             ],
             [
               "YouTube embedded player",
@@ -602,6 +602,12 @@ const sections: LegalSection[] = [
             ],
           ]}
         />
+        <p>
+          When you first visit, we ask whether you accept analytics. Google Analytics does not run
+          unless you choose <strong>Accept analytics</strong>. You can change your choice at any
+          time from <strong>Cookie settings</strong> at the bottom of every public page, or in{" "}
+          <strong>Settings → Privacy &amp; data</strong> when signed in.
+        </p>
         <p>
           You can clear or block cookies and site data in your browser settings. Blocking essential
           storage will stop sign-in from working. You can opt out of Google Analytics with Google’s{" "}
@@ -726,10 +732,18 @@ const sections: LegalSection[] = [
         />
         <Sub>How to use your rights</Sub>
         <p>
-          Email {mail} from the address on your account, saying what you would like. We may need to
-          confirm your identity first. We respond within 30 days and do not charge for reasonable
-          requests. For school records, we may pass your request to your school, which decides on
-          it. Parents and guardians can make requests for their children.
+          When signed in, open <strong>Settings → Privacy &amp; data</strong> to{" "}
+          <strong>download a copy of your data</strong> or <strong>delete your account</strong>{" "}
+          yourself, straight away. Account deletion removes your sign-in and personal data; school
+          records stay with your school and payment records are kept as tax law requires. (A school
+          owner, or a tutor with learners currently enrolled, is asked to transfer the school or
+          finish those classes first.)
+        </p>
+        <p>
+          For anything else, email {mail} from the address on your account, saying what you would
+          like. We may need to confirm your identity first. We respond within 30 days and do not
+          charge for reasonable requests. For school records, we may pass your request to your
+          school, which decides on it. Parents and guardians can make requests for their children.
         </p>
       </>
     ),

@@ -30,6 +30,7 @@ import { resolveAfterGoogleSignIn } from "@/features/auth/google-session";
 import { loadMyAccount } from "@/features/auth/services/session-account.functions";
 import { readCachedProfile } from "@/features/auth/account-cache";
 import { GoogleSignInButton } from "@/components/app/GoogleSignInButton";
+import { LegalConsent, consentError } from "@/components/app/LegalConsent";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,6 +112,8 @@ function AuthPage() {
   const [role, setRole] = useState<AccountType>("student");
   const [schoolCode, setSchoolCode] = useState("");
   const [schoolName, setSchoolName] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [schoolConsent, setSchoolConsent] = useState(false);
   const [foundSchool, setFoundSchool] = useState<SchoolSummary | null>(null);
   const [checkingSchool, setCheckingSchool] = useState(false);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
@@ -125,6 +128,8 @@ function AuthPage() {
     schoolCode,
     studentCode: "",
     schoolName,
+    termsAccepted,
+    schoolConsent,
   });
 
   const finishGoogle = async (user: Awaited<ReturnType<typeof signInWithGoogle>>) => {
@@ -240,6 +245,12 @@ function AuthPage() {
         return;
       }
     }
+    // Checked before the account is created, so no half-made account is left behind.
+    const consentProblem = consentError(role, termsAccepted, schoolConsent);
+    if (consentProblem) {
+      toast.error(consentProblem);
+      return;
+    }
     setLoading(true);
     submitting.current = true;
     try {
@@ -253,6 +264,8 @@ function AuthPage() {
             school_code: role === "institution" && wantedCode ? wantedCode : null,
             student_code: null,
             school_name: role === "institution" ? schoolName.trim() : null,
+            terms_accepted: termsAccepted,
+            school_consent: role === "institution" && schoolConsent,
           },
         }),
         {
@@ -334,6 +347,11 @@ function AuthPage() {
 
   const google = async () => {
     if (tab === "signup") {
+      const consentProblem = consentError(role, termsAccepted, schoolConsent);
+      if (consentProblem) {
+        toast.error(consentProblem);
+        return;
+      }
       saveSignupIntent(currentIntent());
     } else {
       clearSignupIntent();
@@ -588,6 +606,15 @@ function AuthPage() {
                       </p>
                     ) : null}
 
+                    <LegalConsent
+                      role={role}
+                      termsAccepted={termsAccepted}
+                      onTermsChange={setTermsAccepted}
+                      schoolConsent={schoolConsent}
+                      onSchoolConsentChange={setSchoolConsent}
+                      idPrefix="su-consent"
+                    />
+
                     <Button type="submit" className="w-full" disabled={loading}>
                       {loading ? "Creating account…" : "Create account"}
                     </Button>
@@ -629,15 +656,15 @@ function AuthPage() {
               </>
             ) : null}
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              By continuing you agree to our{" "}
+              By signing in you agree to our{" "}
               <a href="/terms" className="underline-offset-2 hover:underline">
                 Terms
               </a>{" "}
               and{" "}
               <a href="/privacy" className="underline-offset-2 hover:underline">
-                Privacy
-              </a>{" "}
-              notices.
+                Privacy Policy
+              </a>
+              .
             </p>
           </div>
         </div>

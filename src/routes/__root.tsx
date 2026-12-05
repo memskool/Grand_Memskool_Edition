@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { CookieConsent } from "@/components/app/CookieConsent";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/hooks/useAuth";
@@ -156,6 +157,7 @@ function RootComponent() {
           <NavigationProgress />
           <Outlet />
           <Toaster />
+          <CookieConsent />
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

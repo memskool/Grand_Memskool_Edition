@@ -9,6 +9,7 @@ import { COLLECTIONS } from "@/lib/firebase/collections";
 import { plainFirestoreData, toClientJson } from "@/lib/firebase/plain-data";
 import { rememberSchoolInCatalog } from "@/lib/school-catalog.server";
 import { rememberUserDirectory } from "@/features/auth/services/session-account.server";
+import { LEGAL_VERSION } from "@/lib/legal";
 
 const SignupSchema = z.object({
   full_name: z.string().trim().min(1).max(120),
@@ -16,6 +17,8 @@ const SignupSchema = z.object({
   school_code: z.string().trim().max(24).nullable(),
   student_code: z.string().trim().max(40).nullable(),
   school_name: z.string().trim().max(160).nullable(),
+  terms_accepted: z.boolean().optional().default(false),
+  school_consent: z.boolean().optional().default(false),
 });
 
 type SignupInput = z.infer<typeof SignupSchema>;
@@ -157,6 +160,17 @@ export async function completeSignupHandler(data: SignupInput, context: AuthedCo
     });
   }
 
+  // New accounts must accept the Terms + Privacy Policy; schools must also attest to
+  // holding parent/guardian consent for students (Uganda DPPA, children's data).
+  if (!data.terms_accepted) {
+    throw new Error("Please agree to the Terms of Use and Privacy Policy to continue.");
+  }
+  if (data.role === "institution" && !data.school_consent) {
+    throw new Error(
+      "Please confirm the school will hold parent or guardian consent for its students.",
+    );
+  }
+
   if (data.role === "institution") {
     const ownedDoc = await db.collection("schools").doc(uid).get();
     if (ownedDoc.exists) {
@@ -257,6 +271,8 @@ export async function completeSignupHandler(data: SignupInput, context: AuthedCo
       student_code: data.student_code,
       role: storedRole,
       membership_status: membership,
+      terms_version: LEGAL_VERSION,
+      terms_accepted_at: now,
       created_at:
         existingProfile.exists && typeof existingProfile.get("created_at") === "string"
           ? existingProfile.get("created_at")
@@ -265,6 +281,16 @@ export async function completeSignupHandler(data: SignupInput, context: AuthedCo
     }),
   );
   await rememberUserDirectory(email, uid, { role: storedRole, schoolId });
+
+  if (storedRole === "institution" && schoolId) {
+    await adminSet(COLLECTIONS.schools, schoolId, {
+      parental_consent_attestation: {
+        attested_by: uid,
+        attested_at: now,
+        terms_version: LEGAL_VERSION,
+      },
+    });
+  }
 
   try {
     await db.collection("audit_logs").add({
