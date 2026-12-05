@@ -62,3 +62,7 @@ firestore-debug.log*
 
 .vercel
 .env*
+
+# Google OAuth client downloads (secrets)
+client_secret_*.json
+OAuth_client.txt
