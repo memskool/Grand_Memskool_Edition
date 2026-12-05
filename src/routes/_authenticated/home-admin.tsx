@@ -4,6 +4,11 @@ import { Shield } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, ListSkeleton, PageHeader, Panel } from "@/components/app/primitives";
 import { YoutubeChannelPanel } from "@/components/app/YoutubeChannelPanel";
+import {
+  YoutubeVideosPanel,
+  useSendToYoutube,
+  useYoutubeConnected,
+} from "@/components/app/YoutubeVideosPanel";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole, useSession } from "@/hooks/useAuth";
@@ -21,6 +26,8 @@ function HomeAdminPage() {
   const moderate = useModerateHome();
   const resolve = useResolveHomeReport();
   const [note, setNote] = useState("");
+  const youtubeConnected = useYoutubeConnected();
+  const sendToYoutube = useSendToYoutube();
 
   if (role.data && role.data !== "superadmin") {
     return (
@@ -76,7 +83,11 @@ function HomeAdminPage() {
                       moderate.mutate(
                         { videoId: video.id, decision: "approve" },
                         {
-                          onSuccess: () => toast.success("Published"),
+                          onSuccess: () => {
+                            toast.success("Published");
+                            // Copy it to the Memskool channel straight away.
+                            if (youtubeConnected) sendToYoutube.mutate(video.id);
+                          },
                           onError: (error) => toast.error(authErrorMessage(error)),
                         },
                       )
@@ -126,6 +137,7 @@ function HomeAdminPage() {
           onChange={(event) => setNote(event.target.value)}
         />
       </Panel>
+      <YoutubeVideosPanel />
       <Panel title="Open reports" className="mt-6">
         {reports.length === 0 ? (
           <p className="text-sm text-muted-foreground">No open reports.</p>

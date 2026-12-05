@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
 import { requireFirebaseAuth } from "@/lib/firebase/require-auth";
 
 function assertOperator(role: string) {
@@ -38,4 +39,32 @@ export const removeYoutubeConnection = createServerFn({ method: "POST" })
     const { disconnectYoutube } = await import("./youtube.server");
     await disconnectYoutube(context.userId);
     return { ok: true };
+  });
+
+const VideoInput = z.object({ videoId: z.string().min(1).max(128) });
+
+export const loadHomeYoutubeRows = createServerFn({ method: "POST" })
+  .middleware([requireFirebaseAuth])
+  .handler(async ({ context }) => {
+    assertOperator(context.role);
+    const { listHomeYoutubeRows } = await import("./upload.server");
+    return listHomeYoutubeRows();
+  });
+
+export const sendHomeVideoToYoutube = createServerFn({ method: "POST" })
+  .middleware([requireFirebaseAuth])
+  .inputValidator((data: unknown) => VideoInput.parse(data))
+  .handler(async ({ data, context }) => {
+    assertOperator(context.role);
+    const { sendHomeVideoToYoutube: send } = await import("./upload.server");
+    return send({ videoId: data.videoId, actorId: context.userId });
+  });
+
+export const syncHomeVideoYoutube = createServerFn({ method: "POST" })
+  .middleware([requireFirebaseAuth])
+  .inputValidator((data: unknown) => VideoInput.parse(data))
+  .handler(async ({ data, context }) => {
+    assertOperator(context.role);
+    const { syncHomeVideoYoutube: sync } = await import("./upload.server");
+    return sync(data.videoId);
   });

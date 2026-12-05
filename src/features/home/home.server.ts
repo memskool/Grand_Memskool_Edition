@@ -104,6 +104,8 @@ function toCard(
     playback_url: urls.playback,
     thumbnail_url: urls.thumb,
     caption_url: urls.caption,
+    youtube_id:
+      video.youtube_status === "ready" && video.youtube_video_id ? video.youtube_video_id : null,
     liked: flags?.liked ?? false,
     saved: flags?.saved ?? false,
   };
@@ -471,6 +473,7 @@ export async function moderateHomeVideo(input: {
     await forgetPendingHomeVideo(video.id);
     await forgetPublishedHomeVideo(video.id);
   }
+  if (input.decision !== "approve") await removeYoutubeCopy(video.id);
   await adminCreate(COLLECTIONS.auditLogs, {
     type: "home_moderation",
     actor_id: input.actor.userId,
@@ -502,6 +505,17 @@ export async function unpublishOwnHomeVideo(input: {
   await adminUpdate(COLLECTIONS.homeVideos, video.id, { status: "removed", updated_at: now });
   await forgetPublishedHomeVideo(video.id);
   await forgetPendingHomeVideo(video.id);
+  await removeYoutubeCopy(video.id);
+}
+
+/** Taken down on Memskool → taken down on YouTube too (best effort, never blocks). */
+async function removeYoutubeCopy(videoId: string): Promise<void> {
+  try {
+    const { deleteHomeVideoFromYoutube } = await import("@/features/youtube/upload.server");
+    await deleteHomeVideoFromYoutube(videoId);
+  } catch (error) {
+    console.error("[home] YouTube removal skipped", error);
+  }
 }
 
 export async function listHomeModerationQueue(): Promise<{

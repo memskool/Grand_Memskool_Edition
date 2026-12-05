@@ -29,6 +29,10 @@ import { HOME_REPORT_REASONS } from "@/features/home/policy";
 export function HomePlayer({ video, active }: { video: HomeVideoCard; active: boolean }) {
   const { user } = useSession();
   const media = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Approved clips copied to Memskool's YouTube channel play from YouTube (adaptive
+  // quality, no storage bandwidth); everything else plays our own file.
+  const yt = video.youtube_id;
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [liked, setLiked] = useState(Boolean(video.liked));
@@ -41,7 +45,33 @@ export function HomePlayer({ video, active }: { video: HomeVideoCard; active: bo
   const reduced =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /** YouTube IFrame API over postMessage (no extra script to load). */
+  function ytCommand(func: string) {
+    frame.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args: [] }),
+      "https://www.youtube-nocookie.com",
+    );
+  }
+
+  function ytAutoplay() {
+    if (!active || reduced) return;
+    ytCommand("mute");
+    ytCommand("playVideo");
+    setMuted(true);
+    setPlaying(true);
+  }
+
   useEffect(() => {
+    if (yt) {
+      if (!active) {
+        ytCommand("pauseVideo");
+        setPlaying(false);
+        return;
+      }
+      ytAutoplay();
+      if (user) view.mutate(video.id);
+      return;
+    }
     const el = media.current;
     if (!el) return;
     if (!active) {
@@ -62,6 +92,11 @@ export function HomePlayer({ video, active }: { video: HomeVideoCard; active: bo
   }, [active, video.id, user?.id, reduced]);
 
   function togglePlay() {
+    if (yt) {
+      ytCommand(playing ? "pauseVideo" : "playVideo");
+      setPlaying(!playing);
+      return;
+    }
     const el = media.current;
     if (!el) return;
     if (el.paused) {
@@ -91,7 +126,32 @@ export function HomePlayer({ video, active }: { video: HomeVideoCard; active: bo
 
   return (
     <article className="relative flex h-[min(86dvh,760px)] w-full max-w-[420px] snap-start flex-col overflow-hidden rounded-xl bg-black text-white shadow-md">
-      {video.playback_url ? (
+      {yt ? (
+        <>
+          <iframe
+            ref={frame}
+            className="absolute inset-0 size-full border-0"
+            src={`https://www.youtube-nocookie.com/embed/${yt}?enablejsapi=1&playsinline=1&mute=1&controls=0&rel=0&modestbranding=1&loop=1&playlist=${yt}`}
+            title={video.title}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            onLoad={() => {
+              ytAutoplay();
+              // The player sometimes ignores the very first command while it boots.
+              window.setTimeout(ytAutoplay, 700);
+            }}
+          />
+          {/* Taps toggle play/pause here, keeping our controls in sync with the player. */}
+          <button
+            type="button"
+            aria-label={playing ? "Pause" : "Play"}
+            className="absolute inset-0 cursor-pointer bg-transparent"
+            onClick={togglePlay}
+          />
+        </>
+      ) : video.playback_url ? (
         <video
           ref={media}
           className="absolute inset-0 size-full object-cover"
@@ -155,6 +215,11 @@ export function HomePlayer({ video, active }: { video: HomeVideoCard; active: bo
           <IconAction
             label={muted ? "Unmute" : "Mute"}
             onClick={() => {
+              if (yt) {
+                ytCommand(muted ? "unMute" : "mute");
+                setMuted(!muted);
+                return;
+              }
               const el = media.current;
               if (!el) return;
               el.muted = !el.muted;
@@ -203,7 +268,7 @@ export function HomePlayer({ video, active }: { video: HomeVideoCard; active: bo
           <IconAction
             label="Fullscreen"
             onClick={() => {
-              const el = media.current;
+              const el = yt ? frame.current : media.current;
               if (!el) return;
               void el.requestFullscreen?.();
             }}

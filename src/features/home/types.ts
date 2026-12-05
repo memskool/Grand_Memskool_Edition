@@ -1,5 +1,14 @@
 import type { HomeLevel, HomeReportReason, HomeSubject, HomeVideoStatus } from "./policy";
 
+/** Copy of an approved video on Memskool's YouTube channel. */
+export type HomeYoutubeStatus =
+  | "uploading"
+  | "processing"
+  | "ready" // unlisted/public and processed: the player uses YouTube
+  | "private_locked" // Google keeps API uploads private until the API audit passes
+  | "failed"
+  | "removed";
+
 export type HomeVideo = {
   id: string;
   creator_id: string;
@@ -31,6 +40,10 @@ export type HomeVideo = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  youtube_video_id?: string | null;
+  youtube_status?: HomeYoutubeStatus | null;
+  youtube_error?: string | null;
+  youtube_synced_at?: string | null;
 };
 
 /** Public card — never includes storage paths. */
@@ -56,6 +69,8 @@ export type HomeVideoCard = {
   playback_url: string | null;
   thumbnail_url: string | null;
   caption_url: string | null;
+  /** Set only when the YouTube copy is playable; the player then embeds YouTube. */
+  youtube_id: string | null;
   liked: boolean;
   saved: boolean;
 };

@@ -104,6 +104,9 @@ const NITRO_OPTIONS = {
       // needs require(esm) — Node ≥ 22.12. Pin the runtime so a Vercel project set to an
       // older Node cannot silently reintroduce ERR_REQUIRE_ESM on every server function.
       runtime: "nodejs22.x",
+      // Room for copying a ≤50 MB Home video from storage to YouTube in one request.
+      // 60s is allowed on every Vercel plan.
+      maxDuration: 60,
     },
   },
   // Registered as a module so the hook is *added* to the Vercel preset's own `compiled`
