@@ -20,7 +20,7 @@ function TermsPage() {
     <PublicLayout>
       <h1 className="font-display text-3xl font-semibold tracking-tight">Terms of use</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Last updated 22 August 2026. This is a product notice, not legal advice.
+        Last updated 5 December 2026. This is a product notice, not legal advice.
       </p>
       <div className="mt-8 space-y-6 text-sm leading-relaxed">
         <p className="text-muted-foreground">
@@ -48,6 +48,36 @@ function TermsPage() {
           Camera and microphone access are granted by your browser. Live video needs a working
           connection. If permissions are denied or the network is poor, the product will say so
           rather than pretending the class is running normally.
+        </p>
+        <h2 id="home-videos" className="font-display text-lg font-semibold">
+          Home videos and YouTube
+        </h2>
+        <p className="text-muted-foreground">
+          When you submit a Home video you confirm that you own it or have permission to share it,
+          and that it does not show students who can be identified without consent. Every video is
+          reviewed by a Memskool operator before it is published.
+        </p>
+        <p className="text-muted-foreground">
+          By submitting a Home video you allow Memskool to publish it on memskool.com and to upload
+          it, as an unlisted video, to Memskool’s YouTube channel so it can be played on Memskool.
+          You keep ownership of your video. If a video is removed from Memskool, whether by you or
+          by an operator, its YouTube copy is deleted too.
+        </p>
+        <p className="text-muted-foreground">
+          Videos played from YouTube are also covered by the{" "}
+          <a
+            className="underline underline-offset-2 hover:text-foreground"
+            href="https://www.youtube.com/t/terms"
+            target="_blank"
+            rel="noreferrer"
+          >
+            YouTube Terms of Service
+          </a>
+          . See our{" "}
+          <a className="underline underline-offset-2 hover:text-foreground" href="/privacy#youtube">
+            Privacy notice
+          </a>{" "}
+          for how YouTube data is handled.
         </p>
         <h2 className="font-display text-lg font-semibold">Availability</h2>
         <p className="text-muted-foreground">
