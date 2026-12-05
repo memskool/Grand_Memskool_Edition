@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Shield } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, ListSkeleton, PageHeader, Panel } from "@/components/app/primitives";
+import { YoutubeChannelPanel } from "@/components/app/YoutubeChannelPanel";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole, useSession } from "@/hooks/useAuth";
@@ -50,6 +51,7 @@ function HomeAdminPage() {
         title="Home review"
         subtitle="Approve educational clips. Unpublished media stays private."
       />
+      <YoutubeChannelPanel />
       <Panel title="Pending videos">
         {queue.isLoading ? (
           <ListSkeleton rows={3} />

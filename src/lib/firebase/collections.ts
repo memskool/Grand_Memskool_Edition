@@ -81,6 +81,8 @@ export const COLLECTIONS = {
   homeReports: "home_reports",
   homeInterests: "home_interests",
   homeRateLimits: "home_rate_limits",
+  platformSecrets: "platform_secrets",
+  oauthStates: "oauth_states",
 } as const;
 
 export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];
